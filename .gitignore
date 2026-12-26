@@ -1,0 +1,24 @@
+# Credentials and secrets
+.redis-*-password
+*.pem
+*.key
+*.crt
+*.env
+
+# Redis data and backups
+*.rdb
+*.aof
+appendonlydir/
+backups/
+restore-test/
+
+# Logs
+*.log
+
+# Java compiled files
+*.class
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
