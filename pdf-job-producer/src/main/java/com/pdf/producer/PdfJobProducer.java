@@ -1,4 +1,3 @@
-
 package com.pdf.producer;
 
 import redis.clients.jedis.Jedis;
@@ -74,9 +73,7 @@ public class PdfJobProducer {
                     break;
                 }
 
-                if (published <= 0) {
-                    Thread.sleep(pollInterval);
-                }
+                Thread.sleep(pollInterval);
 
             } while (!Thread.currentThread().isInterrupted());
 

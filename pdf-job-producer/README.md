@@ -152,7 +152,7 @@ Client certificates are stored in the protected certs directory.
 9. Commit the PostgreSQL transaction.
 10. Record publication errors and retry eligible jobs.
 
-The producer processes configurable batches and polls again after five seconds when no jobs are available.
+The producer processes configurable batches and waits for the configured polling interval after every processing cycle. The default interval is 5000 milliseconds (5 seconds), regardless of whether jobs were published or the queue was empty.
 
 ## 9. Configuration
 
@@ -227,10 +227,13 @@ sudo systemctl status redis-server
 - Redis ACL authentication validated.
 - Single-job publication validated.
 - Batch publication validated.
-- 99 outbox jobs published successfully.
-- Redis Stream length verified as 99.
+- Initial 99 outbox jobs published successfully.
+- Additional Task 130 test job (job_id 205) published successfully.
+- Redis Stream message verified with job_id, report_id and event_type.
+- PostgreSQL outbox status verified as published.
 - Empty queue handling validated.
-- Five-second continuous polling validated.
+- Five-second polling after every processing cycle validated.
+- Continuous polling tested across multiple cycles.
 - JVM shutdown hook validated.
 - Redis AOF configuration and files verified.
 
