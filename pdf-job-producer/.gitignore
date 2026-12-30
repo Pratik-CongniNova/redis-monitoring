@@ -1,0 +1,12 @@
+# Credentials
+config/producer.properties
+
+# Java build
+target/
+*.class
+
+# Logs
+logs/
+*.log
+certs/
+*.backup
