@@ -231,13 +231,31 @@ public class PdfJobProducer {
                     "event_type",
                     "pdf.generate");
 
-            // Publish message to Redis Stream.
+            // Check whether this database job was already enqueued.
 
-            StreamEntryID streamId = jedis.xadd(
-                    stream,
-                    StreamEntryID.NEW_ENTRY,
-                    message
-            );
+            StreamEntryID streamId =
+                    findExistingStreamId(jedis, stream, jobId);
+
+            if (streamId != null) {
+
+                System.out.println(
+                        "Recovered existing Redis message for job "
+                                + jobId + " | Redis ID " + streamId);
+
+            } else {
+
+                // Publish only when no matching job exists.
+
+                streamId = jedis.xadd(
+                        stream,
+                        StreamEntryID.NEW_ENTRY,
+                        message
+                );
+
+                System.out.println(
+                        "Enqueued new Redis message for job "
+                                + jobId + " | Redis ID " + streamId);
+            }
 
             // Update PostgreSQL PDF job status.
 
@@ -331,6 +349,28 @@ public class PdfJobProducer {
 
             connection.setAutoCommit(true);
         }
+    }
+
+    private static StreamEntryID findExistingStreamId(
+            Jedis jedis,
+            String stream,
+            long jobId) {
+
+        java.util.List<redis.clients.jedis.resps.StreamEntry> entries =
+                jedis.xrange(stream, "-", "+");
+
+        String expectedJobId = Long.toString(jobId);
+
+        for (redis.clients.jedis.resps.StreamEntry entry : entries) {
+
+            String existingJobId = entry.getFields().get("job_id");
+
+            if (expectedJobId.equals(existingJobId)) {
+                return entry.getID();
+            }
+        }
+
+        return null;
     }
 
     private static void recordFailure(
